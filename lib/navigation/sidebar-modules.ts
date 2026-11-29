@@ -27,6 +27,7 @@ import {
   UserCircleIcon,
   UsersThreeIcon,
   WrenchIcon,
+  WalletIcon,
   QrCodeIcon,
 } from "@/lib/icons";
 
@@ -101,6 +102,19 @@ export const sidebarSections: SidebarSection[] = [
         label: "Cuentas por cobrar",
         icon: CreditCardIcon,
         route: "/cuentas-por-cobrar",
+      },
+    ],
+  },
+  {
+    key: "finanzas",
+    label: "Finanzas",
+    icon: WalletIcon,
+    children: [
+      {
+        key: "categorias-gastos",
+        label: "Categoría de Gastos",
+        icon: TagIcon,
+        route: "/gastos/categorias",
       },
     ],
   },

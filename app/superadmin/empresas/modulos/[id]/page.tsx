@@ -95,6 +95,10 @@ const moduleGroups = [
       "asistencias-mi-cuenta",
     ],
   },
+  {
+    label: "Finanzas",
+    keys: ["categorias-gastos"],
+  },
 ];
 
 export default function CustomizeCompanyModulesPage() {

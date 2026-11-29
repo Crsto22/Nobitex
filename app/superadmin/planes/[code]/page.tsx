@@ -140,6 +140,10 @@ const moduleGroups = [
       "asistencias-mi-cuenta",
     ],
   },
+  {
+    label: "Finanzas",
+    keys: ["categorias-gastos"],
+  },
 ];
 
 const configurablePlanModules = sidebarModules.filter(
