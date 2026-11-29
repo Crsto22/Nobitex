@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   CaretDownIcon,
   CheckCircleIcon,
+  CurrencyCircleDollarIcon,
   DotsThreeVerticalIcon,
   MagnifyingGlassIcon,
   PencilSimpleIcon,
@@ -74,6 +75,8 @@ export default function GastosCategoriasPage() {
     totalPages: 1,
     activeTotal: 0,
     inactiveTotal: 0,
+    totalGastadoMes: "0",
+    totalGastosMes: 0,
   });
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
@@ -333,7 +336,7 @@ export default function GastosCategoriasPage() {
   return (
     <DashboardShell headerTitle="Categorías de Gastos">
       <div className="content-scrollbar flex h-[calc(100dvh-4rem)] min-h-0 flex-col gap-3 overflow-y-auto bg-[var(--color-background)] p-3 transition-colors duration-200 sm:gap-4 sm:p-4 lg:px-6">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           <MetricCard
             icon={<WalletIcon size={22} weight="fill" />}
             label="Total categorías"
@@ -351,6 +354,13 @@ export default function GastosCategoriasPage() {
             label="Inactivas"
             value={inactiveCount}
             tone="danger"
+          />
+          <MetricCard
+            icon={<CurrencyCircleDollarIcon size={22} weight="fill" />}
+            label="Este mes"
+            value={formatMoney(meta.totalGastadoMes)}
+            hint={`${meta.totalGastosMes} gastos`}
+            tone="info"
           />
         </div>
 
@@ -443,7 +453,7 @@ export default function GastosCategoriasPage() {
               return (
                 <div
                   key={category.id}
-                  className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-[14px] bg-[var(--color-card)] p-3 shadow-[0_2px_10px_rgba(21,25,34,0.12)] transition-colors hover:shadow-[0_4px_16px_rgba(21,25,34,0.16)] sm:p-4 md:grid-cols-[minmax(220px,1.3fr)_minmax(200px,1.2fr)_minmax(140px,0.8fr)_minmax(110px,0.6fr)_40px] md:items-center md:gap-5 md:gap-y-0"
+                  className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-[14px] bg-[var(--color-card)] p-3 shadow-[0_2px_10px_rgba(21,25,34,0.12)] transition-colors hover:shadow-[0_4px_16px_rgba(21,25,34,0.16)] sm:p-4 md:grid-cols-[minmax(180px,1.2fr)_minmax(150px,1fr)_minmax(110px,0.7fr)_minmax(100px,0.6fr)_minmax(80px,0.5fr)_minmax(90px,0.6fr)_40px] md:items-center md:gap-5 md:gap-y-0"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div
@@ -479,6 +489,24 @@ export default function GastosCategoriasPage() {
                       {category.presupuestoMensual
                         ? formatMoney(category.presupuestoMensual)
                         : "Sin presupuesto"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-[10px] font-medium text-[var(--color-muted-foreground)]">
+                      Este mes
+                    </p>
+                    <p className="text-sm font-circular-bold text-[var(--color-text)]">
+                      {formatMoney(category.gastadoMes)}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-[10px] font-medium text-[var(--color-muted-foreground)]">
+                      Gastos
+                    </p>
+                    <p className="text-sm font-circular-bold text-[var(--color-text)]">
+                      {category.gastosMes}
                     </p>
                   </div>
 
@@ -776,16 +804,19 @@ function MetricCard({
   label,
   value,
   tone,
+  hint,
 }: {
   icon: React.ReactNode;
   label: string;
-  value: number;
-  tone: "primary" | "success" | "danger";
+  value: string | number;
+  tone: "primary" | "success" | "danger" | "info";
+  hint?: string;
 }) {
   const toneClass = {
     primary: "bg-[var(--color-primary)]/10 text-[var(--color-primary)]",
     success: "bg-[#10b981]/10 text-[#10b981]",
     danger: "bg-[#ef4444]/10 text-[#ef4444]",
+    info: "bg-[#3b82f6]/10 text-[#3b82f6]",
   }[tone];
 
   return (
@@ -793,19 +824,24 @@ function MetricCard({
       <div className="flex items-center gap-3">
         <div
           className={cn(
-            "flex h-11 w-11 items-center justify-center rounded-xl",
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
             toneClass,
           )}
         >
           {icon}
         </div>
-        <div>
+        <div className="min-w-0">
           <p className="text-sm font-medium text-[var(--color-muted-foreground)]">
             {label}
           </p>
-          <p className="text-2xl font-circular-bold leading-none text-[var(--color-text)] font-circular-regular">
+          <p className="truncate text-2xl font-circular-bold leading-none text-[var(--color-text)] font-circular-regular">
             {value}
           </p>
+          {hint ? (
+            <p className="mt-1 truncate text-[10px] text-[var(--color-muted-foreground)]">
+              {hint}
+            </p>
+          ) : null}
         </div>
       </div>
     </div>

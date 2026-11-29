@@ -8,6 +8,8 @@ export type ExpenseCategory = {
   color: string;
   presupuestoMensual: string | null;
   activo: boolean;
+  gastosMes: number;
+  gastadoMes: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -38,6 +40,8 @@ export type ExpenseCategoriesResponse = {
     totalPages: number;
     activeTotal: number;
     inactiveTotal: number;
+    totalGastadoMes: string;
+    totalGastosMes: number;
   };
 };
 

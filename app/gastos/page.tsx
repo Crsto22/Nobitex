@@ -34,6 +34,7 @@ import {
   expenseCategoriesApi,
   type ExpenseCategory,
 } from "@/lib/api/expense-categories";
+import { branchesApi, type Branch } from "@/lib/api/branches";
 import { defaultPageSize } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
 
@@ -91,6 +92,7 @@ const emptyForm = (): ExpenseForm => ({
   descripcion: "",
   comprobanteRuc: false,
   recurrente: false,
+  sucursalId: "",
 });
 
 type ExpenseForm = {
@@ -101,6 +103,7 @@ type ExpenseForm = {
   descripcion: string;
   comprobanteRuc: boolean;
   recurrente: boolean;
+  sucursalId: string;
 };
 
 const initialMeta = (): ExpensesMeta => {
@@ -130,6 +133,8 @@ export default function GastosPage() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [meta, setMeta] = useState<ExpensesMeta>(initialMeta);
   const [categories, setCategories] = useState<ExpenseCategory[]>([]);
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [selectedBranch, setSelectedBranch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<StatusFilter>("todos");
@@ -174,6 +179,27 @@ export default function GastosPage() {
 
   useEffect(() => {
     let isMounted = true;
+
+    branchesApi
+      .findAll({ limit: 100, estado: "activo", tipo: "tienda" })
+      .then((response) => {
+        if (isMounted) {
+          setBranches(response.data);
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setBranches([]);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
     const timeoutId = window.setTimeout(() => {
       setIsLoading(true);
 
@@ -188,6 +214,7 @@ export default function GastosPage() {
           categoriaGastoId: selectedCategory
             ? Number(selectedCategory)
             : undefined,
+          sucursalId: selectedBranch ? Number(selectedBranch) : undefined,
         })
         .then((response) => {
           if (isMounted) {
@@ -225,6 +252,7 @@ export default function GastosPage() {
     searchTerm,
     selectedStatus,
     selectedCategory,
+    selectedBranch,
     period,
     showToast,
   ]);
@@ -237,6 +265,7 @@ export default function GastosPage() {
     search: searchTerm,
     estado: selectedStatus === "todos" ? undefined : selectedStatus,
     categoriaGastoId: selectedCategory ? Number(selectedCategory) : undefined,
+    sucursalId: selectedBranch ? Number(selectedBranch) : undefined,
   });
 
   const refreshExpenses = async (targetPage = currentPage) => {
@@ -261,6 +290,7 @@ export default function GastosPage() {
       form: {
         ...emptyForm(),
         categoriaGastoId: categories[0]?.id ?? "",
+        sucursalId: selectedBranch,
       },
       error: "",
       delete: null,
@@ -279,6 +309,7 @@ export default function GastosPage() {
         descripcion: expense.descripcion ?? "",
         comprobanteRuc: expense.comprobanteRuc,
         recurrente: expense.recurrente,
+        sucursalId: expense.sucursal?.id ?? "",
       },
       error: "",
       delete: null,
@@ -337,6 +368,9 @@ export default function GastosPage() {
         descripcion: descripcion || null,
         comprobanteRuc: modal.form.comprobanteRuc,
         recurrente: modal.form.recurrente,
+        sucursalId: modal.form.sucursalId
+          ? Number(modal.form.sucursalId)
+          : null,
       };
       const saved = modal.editing
         ? await expensesApi.update(modal.editing.id, payload)
@@ -545,6 +579,22 @@ export default function GastosPage() {
             <option value="aprobado">Aprobado</option>
             <option value="rechazado">Rechazado</option>
           </select>
+
+          <select
+            value={selectedBranch}
+            onChange={(event) => {
+              setSelectedBranch(event.target.value);
+              setCurrentPage(1);
+            }}
+            className="h-11 w-full rounded-[16px] bg-[var(--color-input-bg)] px-4 text-sm font-circular-regular text-[var(--color-text)] outline-none sm:w-[180px]"
+          >
+            <option value="">Todas las sucursales</option>
+            {branches.map((branch) => (
+              <option key={branch.id} value={branch.id}>
+                {branch.nombre}
+              </option>
+            ))}
+          </select>
         </div>
 
         {isLoading ? (
@@ -620,6 +670,9 @@ export default function GastosPage() {
                     <p className="truncate text-sm font-circular-bold text-[var(--color-text)]">
                       {expense.registradoPor.nombre}{" "}
                       {expense.registradoPor.apellido ?? ""}
+                    </p>
+                    <p className="truncate text-[10px] text-[var(--color-muted-foreground)]">
+                      {expense.sucursal?.nombre ?? "Sin sucursal"}
                     </p>
                   </div>
 
@@ -852,6 +905,34 @@ export default function GastosPage() {
               {paymentMethodOptions.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="expense-branch"
+              className="mb-2 block text-sm font-circular-regular text-[#4e5671]"
+            >
+              Sucursal
+            </label>
+            <select
+              id="expense-branch"
+              value={modal.form.sucursalId}
+              onChange={(event) =>
+                setModal((prev) => ({
+                  ...prev,
+                  form: { ...prev.form, sucursalId: event.target.value },
+                }))
+              }
+              disabled={isSubmitting}
+              className="h-11 w-full rounded-[16px] bg-[var(--color-input-bg)] px-4 text-sm text-[var(--color-input-text)] outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 disabled:opacity-70"
+            >
+              <option value="">Sin sucursal</option>
+              {branches.map((branch) => (
+                <option key={branch.id} value={branch.id}>
+                  {branch.nombre}
                 </option>
               ))}
             </select>
