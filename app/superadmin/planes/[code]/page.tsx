@@ -142,7 +142,7 @@ const moduleGroups = [
   },
   {
     label: "Finanzas",
-    keys: ["gastos", "categorias-gastos"],
+    keys: ["gastos", "presupuestos-gastos", "categorias-gastos"],
   },
 ];
 

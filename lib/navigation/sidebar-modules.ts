@@ -10,6 +10,7 @@ import {
   CubeIcon,
   FileTextIcon,
   GearSixIcon,
+  GaugeIcon,
   IdentificationBadgeIcon,
   LinkIcon,
   ListBulletsIcon,
@@ -115,6 +116,12 @@ export const sidebarSections: SidebarSection[] = [
         label: "Gastos",
         icon: ReceiptIcon,
         route: "/gastos",
+      },
+      {
+        key: "presupuestos-gastos",
+        label: "Presupuestos",
+        icon: GaugeIcon,
+        route: "/gastos/presupuestos",
       },
       {
         key: "categorias-gastos",
