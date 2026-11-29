@@ -111,6 +111,12 @@ export const sidebarSections: SidebarSection[] = [
     icon: WalletIcon,
     children: [
       {
+        key: "gastos",
+        label: "Gastos",
+        icon: ReceiptIcon,
+        route: "/gastos",
+      },
+      {
         key: "categorias-gastos",
         label: "Categoría de Gastos",
         icon: TagIcon,
