@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   CaretDownIcon,
-  CheckCircleIcon,
   DotsThreeVerticalIcon,
   MagnifyingGlassIcon,
   MapPinIcon,
@@ -91,7 +90,6 @@ const typeOptions: { label: string; value: TypeFilter }[] = [
   { label: "Todos", value: "todos" },
   { label: "POS", value: "tienda" },
   { label: "Almacen", value: "almacen" },
-  { label: "Asistencia", value: "asistencia" },
 ];
 
 const statusOptions: { label: string; value: StatusFilter }[] = [
@@ -377,21 +375,19 @@ export default function SucursalesPage() {
     }
   };
 
+  const visibleBranches = branches.filter(
+    (branch) => branch.tipo !== "asistencia"
+  );
+
   return (
     <DashboardShell headerTitle="Sucursales">
       <div className="content-scrollbar flex h-[calc(100dvh-4rem)] min-h-0 flex-col gap-3 overflow-y-auto bg-[var(--color-background)] p-3 transition-colors duration-200 sm:gap-4 sm:p-4 lg:px-6">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
           <MetricCard
             icon={<StorefrontIcon size={22} weight="fill" />}
             label="Total Sucursales"
-            value={meta.activeTotal + meta.inactiveTotal}
+            value={Math.max(0, meta.activeTotal + meta.inactiveTotal - meta.attendanceTotal)}
             tone="primary"
-          />
-          <MetricCard
-            icon={<CheckCircleIcon size={22} weight="fill" />}
-            label="Activas"
-            value={meta.activeTotal}
-            tone="success"
           />
           <MetricCard
             icon={<StorefrontIcon size={22} weight="fill" />}
@@ -406,15 +402,9 @@ export default function SucursalesPage() {
             tone="warning"
           />
           <MetricCard
-            icon={<UsersIcon size={22} weight="fill" />}
-            label="Asistencia"
-            value={meta.attendanceTotal}
-            tone="success"
-          />
-          <MetricCard
             icon={<ReceiptIcon size={22} weight="fill" />}
             label="Tiendas con caja"
-            value={branches.filter((branch) => branch.modoCajaHabilitado).length}
+            value={visibleBranches.filter((branch) => branch.modoCajaHabilitado).length}
             tone="success"
           />
         </div>
@@ -496,9 +486,9 @@ export default function SucursalesPage() {
               />
             ))}
           </div>
-        ) : branches.length > 0 ? (
+        ) : visibleBranches.length > 0 ? (
           <div className="space-y-3 pb-2">
-            {branches.map((branch) => {
+            {visibleBranches.map((branch) => {
               const type = typeConfig[branch.tipo];
               const TypeIcon = type.icon;
               const status = statusConfig[branch.estado];
@@ -675,7 +665,8 @@ export default function SucursalesPage() {
 
         <div className="flex items-center justify-between border-t border-[var(--color-border)] pt-4">
           <p className="text-xs text-[var(--color-muted-foreground)]">
-            Mostrando {branches.length} de {meta.total} sucursales
+            Mostrando {visibleBranches.length} de{" "}
+            {Math.max(0, meta.total - meta.attendanceTotal)} sucursales
           </p>
           <div className="flex items-center gap-2">
             <button
@@ -707,7 +698,7 @@ export default function SucursalesPage() {
         isOpen={modal.isOpen}
         onClose={closeModal}
         title={modal.editing ? "Editar sucursal" : "Nueva sucursal"}
-        description="Registra una tienda POS, almacen o sede de asistencia."
+        description="Registra una tienda POS o almacen."
         size="lg"
       >
         <form className="space-y-4" onSubmit={handleSubmit}>
@@ -728,7 +719,6 @@ export default function SucursalesPage() {
               options={[
                 { label: "POS", value: "tienda" },
                 { label: "Almacen", value: "almacen" },
-                { label: "Asistencia", value: "asistencia" },
               ]}
               value={modal.form.tipo}
               onChange={(value) =>
