@@ -6,7 +6,6 @@ import {
   CrownIcon,
   InfoIcon,
   SignOutIcon,
-  GearSixIcon,
   SidebarIcon,
   UserCircleIcon,
   WarningCircleIcon,
@@ -271,19 +270,6 @@ export function Header({
           iconSize={18}
           className="text-[var(--color-text)] hover:bg-[var(--color-button-hover)]"
         />
-
-        <button
-          type="button"
-          onClick={() =>
-            router.push(
-              isSuperAdmin ? "/superadmin/mi-cuenta" : "/configuracion/mi-cuenta",
-            )
-          }
-          className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-text)] transition-colors hover:bg-[var(--color-button-hover)]"
-          aria-label="Configuracion"
-        >
-          <GearSixIcon size={18} />
-        </button>
 
         <div ref={notificationsRef} className="relative">
           <button
