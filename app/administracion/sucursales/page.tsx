@@ -340,6 +340,32 @@ export default function SucursalesPage() {
     }
   };
 
+  const toggleCashRegister = async (branch: Branch) => {
+    setOpenMenuId(null);
+
+    try {
+      const updatedBranch = await branchesApi.update(branch.id, {
+        modoCajaHabilitado: !branch.modoCajaHabilitado,
+      });
+      await refreshBranches();
+      showToast({
+        title: updatedBranch.modoCajaHabilitado
+          ? "Caja habilitada"
+          : "Caja deshabilitada",
+        description: updatedBranch.nombre,
+        variant: "success",
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "No se pudo cambiar la caja.";
+      showToast({
+        title: "No se pudo actualizar",
+        description: message,
+        variant: "error",
+      });
+    }
+  };
+
   const removeBranch = async (branch: Branch) => {
     setOpenMenuId(null);
     setModal((prev) => ({ ...prev, delete: branch }));
@@ -618,6 +644,18 @@ export default function SucursalesPage() {
                           >
                             <StarIcon size={16} weight="bold" />
                             Marcar principal
+                          </button>
+                        ) : null}
+                        {branch.tipo === "tienda" && branch.estado === "activo" ? (
+                          <button
+                            type="button"
+                            onClick={() => void toggleCashRegister(branch)}
+                            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-circular-regular text-[var(--color-text)] hover:bg-[var(--color-button-hover)]"
+                          >
+                            <ReceiptIcon size={16} weight="bold" />
+                            {branch.modoCajaHabilitado
+                              ? "Deshabilitar caja"
+                              : "Habilitar caja"}
                           </button>
                         ) : null}
                         <button
