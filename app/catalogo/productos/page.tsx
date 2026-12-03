@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  BarcodeIcon,
   CaretDownIcon,
   FileCsvIcon,
   FileXlsIcon,
@@ -14,6 +15,7 @@ import {
   WifiHighIcon,
 } from "@/lib/icons";
 
+import { BarcodeListModal } from "@/components/ProductCatalog/barcode-list-modal";
 import { BranchFilter } from "@/components/ProductCatalog/branch-filter";
 import { CategoryFilter } from "@/components/ProductCatalog/category-filter";
 import { ColorFilter } from "@/components/ProductCatalog/color-filter";
@@ -77,6 +79,7 @@ export default function CatalogoProductosPage() {
   const [hasLoadedBranches, setHasLoadedBranches] = useState(false);
   const [productsError, setProductsError] = useState<string | null>(null);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
+  const [isBarcodeModalOpen, setIsBarcodeModalOpen] = useState(false);
   const [exportingFormat, setExportingFormat] =
     useState<ProductExportFormat | null>(null);
   const exportMenuRef = useRef<HTMLDivElement>(null);
@@ -493,7 +496,7 @@ export default function CatalogoProductosPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <div ref={exportMenuRef} className="relative shrink-0">
                 <button
                   type="button"
@@ -551,6 +554,16 @@ export default function CatalogoProductosPage() {
                   </div>
                 ) : null}
               </div>
+
+              <button
+                type="button"
+                onClick={() => setIsBarcodeModalOpen(true)}
+                className="flex h-11 items-center justify-center gap-2 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-card)] px-4 text-sm font-circular-bold text-[var(--color-text)] transition-colors hover:bg-[var(--color-button-hover)]"
+                aria-label="Codigo de barras"
+              >
+                <BarcodeIcon size={18} />
+                <span className="hidden sm:inline">Codigo de barras</span>
+              </button>
 
               <Link
                 href="/catalogo/productos/importar"
@@ -660,6 +673,11 @@ export default function CatalogoProductosPage() {
         title="Eliminar producto"
         description="Seguro que deseas eliminar este producto? Tambien se eliminaran sus variantes y sus imagenes."
         itemName={deleteProduct?.name}
+      />
+
+      <BarcodeListModal
+        isOpen={isBarcodeModalOpen}
+        onClose={() => setIsBarcodeModalOpen(false)}
       />
     </DashboardShell>
   );
