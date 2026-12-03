@@ -523,7 +523,7 @@ export default function CatalogoProductosPage() {
                 {isExportMenuOpen ? (
                   <div
                     role="menu"
-                    className="absolute right-0 top-full z-30 mt-2 w-52 overflow-hidden rounded-xl bg-[var(--color-card)] p-1 shadow-[0_12px_30px_rgba(16,29,105,0.18)] ring-1 ring-[var(--color-border)]"
+                    className="absolute top-full z-30 mt-2 w-52 overflow-hidden rounded-xl bg-[var(--color-card)] p-1 shadow-[0_12px_30px_rgba(16,29,105,0.18)] ring-1 ring-[var(--color-border)] max-sm:left-0 sm:right-0"
                   >
                     <button
                       type="button"
