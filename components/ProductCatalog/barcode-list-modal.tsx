@@ -289,6 +289,7 @@ export function BarcodeListModal({
       title="Codigos de barras"
       description={description}
       size="2xl"
+      variant="drawer"
     >
       <div className="space-y-4">
         <label className="relative block">
@@ -325,10 +326,10 @@ export function BarcodeListModal({
             onClick={toggleSelectionMode}
             disabled={isLoading || filteredItems.length === 0}
             className={cn(
-              "h-10 gap-2 rounded-[12px] border-[var(--color-border)] px-4 text-sm font-circular-bold",
+              "h-10 gap-2 rounded-[12px] border px-4 text-sm font-circular-bold",
               selectionMode
-                ? "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary)]/90"
-                : "bg-[var(--color-card)] text-[var(--color-text)] hover:bg-[var(--color-button-hover)]",
+                ? "border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15"
+                : "border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-text)] hover:bg-[var(--color-button-hover)]",
             )}
           >
             <CheckIcon size={16} weight="bold" />
@@ -339,7 +340,7 @@ export function BarcodeListModal({
             <Button
               type="button"
               onClick={handlePrintSelected}
-              className="h-10 gap-2 rounded-[12px] bg-[#10b981] px-4 text-sm font-circular-bold text-white hover:bg-[#059669]"
+              className="h-10 gap-2 rounded-[12px] bg-[var(--color-primary)] px-4 text-sm font-circular-bold text-white hover:opacity-90"
             >
               <PrinterIcon size={16} weight="bold" />
               Imprimir {totalLabels} etiqueta{totalLabels === 1 ? "" : "s"}
@@ -358,13 +359,12 @@ export function BarcodeListModal({
               className="w-[170px]"
               buttonClassName="h-9 rounded-xl text-xs"
               optionClassName="text-xs"
-              fixedMenu
             />
           </div>
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={index}
@@ -397,7 +397,7 @@ export function BarcodeListModal({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {visibleItems.map((item) => {
               const selected = Boolean(selections[item.id]);
               const quantity = selections[item.id]?.qty ?? 1;
@@ -408,7 +408,7 @@ export function BarcodeListModal({
                   key={item.id}
                   onClick={selectionMode ? () => toggleSelect(item) : undefined}
                   className={cn(
-                    "relative overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-sm transition",
+                    "relative min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-sm transition",
                     selectionMode && "cursor-pointer",
                     selectionMode &&
                       selected &&
@@ -421,13 +421,13 @@ export function BarcodeListModal({
                     </span>
                   ) : null}
 
-                  <div className="border-b border-slate-100 px-3 py-1.5">
-                    <p className="truncate text-center text-[10px] font-medium text-slate-500">
+                  <div className="border-b border-[var(--color-border)] px-3 py-1.5">
+                    <p className="truncate text-center text-[10px] font-medium text-[var(--color-muted-foreground)]">
                       {buildVariantLabel(item)}
                     </p>
                   </div>
 
-                  <div className="p-3">
+                  <div className="bg-white p-3">
                     {svgMarkup ? (
                       <div
                         className="[&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
@@ -442,25 +442,25 @@ export function BarcodeListModal({
 
                   {selectionMode && selected ? (
                     <div
-                      className="flex items-center justify-center gap-3 border-t border-slate-100 bg-slate-50 px-3 py-2"
+                      className="flex items-center justify-center gap-3 border-t border-[var(--color-border)] bg-[var(--color-input-bg)] px-3 py-2"
                       onClick={(event) => event.stopPropagation()}
                     >
                       <button
                         type="button"
                         onClick={() => changeQuantity(item.id, -1)}
                         disabled={quantity <= 1}
-                        className="flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 text-slate-600 transition hover:bg-slate-200 disabled:opacity-40"
+                        className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-text)] transition hover:bg-[var(--color-button-hover)] disabled:opacity-40"
                         aria-label="Quitar una etiqueta"
                       >
                         <MinusIcon size={12} weight="bold" />
                       </button>
-                      <span className="min-w-[24px] text-center text-sm font-circular-bold text-slate-700">
+                      <span className="min-w-[24px] text-center text-sm font-circular-bold text-[var(--color-text)]">
                         {quantity}
                       </span>
                       <button
                         type="button"
                         onClick={() => changeQuantity(item.id, 1)}
-                        className="flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 text-slate-600 transition hover:bg-slate-200"
+                        className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-text)] transition hover:bg-[var(--color-button-hover)]"
                         aria-label="Agregar una etiqueta"
                       >
                         <PlusIcon size={12} weight="bold" />

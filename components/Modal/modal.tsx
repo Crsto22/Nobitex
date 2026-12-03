@@ -18,6 +18,7 @@ type ModalProps = {
   description?: string;
   children: ReactNode;
   size?: "sm" | "md" | "lg" | "xl" | "2xl";
+  variant?: "dialog" | "drawer";
 };
 
 const sizeClasses = {
@@ -35,10 +36,12 @@ export function Modal({
   description,
   children,
   size = "md",
+  variant = "dialog",
 }: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeModal = useEffectEvent(onClose);
+  const isDrawer = variant === "drawer";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -73,14 +76,23 @@ export function Modal({
         event.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-none max-w-none overflow-visible bg-transparent p-4 backdrop:bg-black/35 backdrop:animate-in backdrop:fade-in backdrop:duration-200"
+      className={cn(
+        "m-auto max-h-none max-w-none overflow-visible bg-transparent p-4 backdrop:bg-black/35 backdrop:animate-in backdrop:fade-in backdrop:duration-200",
+        isDrawer &&
+          "max-sm:m-0 max-sm:mt-auto max-sm:w-full max-sm:max-w-none max-sm:p-0",
+      )}
     >
       <div
         className={cn(
           "relative flex max-h-[calc(100dvh-3rem)] w-[calc(100vw-2rem)] flex-col rounded-[18px] bg-[var(--color-card)] shadow-[0_22px_70px_rgba(15,23,42,0.28)] ring-1 ring-[var(--color-border)] animate-in zoom-in-95 duration-200",
           sizeClasses[size],
+          isDrawer &&
+            "max-sm:max-h-[92dvh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:rounded-t-[24px] max-sm:slide-in-from-bottom max-sm:duration-300",
         )}
       >
+        {isDrawer ? (
+          <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-[var(--color-border)] sm:hidden" />
+        ) : null}
         <div className="flex shrink-0 items-start justify-between gap-4 p-5 pb-0">
           <div>
             <h2
