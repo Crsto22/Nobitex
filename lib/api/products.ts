@@ -69,6 +69,7 @@ export type ProductsQuery = {
   colorId?: string;
   tallaId?: string;
   sucursalId?: string;
+  includeOutOfStock?: boolean;
   status?: ProductStatusFilter;
 };
 
@@ -107,6 +108,10 @@ function buildProductsQuery(query: ProductsQuery) {
     params.set("sucursalId", query.sucursalId);
   }
 
+  if (query.includeOutOfStock) {
+    params.set("includeOutOfStock", "true");
+  }
+
   if (query.status) {
     params.set("status", query.status);
   }
@@ -123,6 +128,9 @@ export type ProductsResponse = {
     totalPages: number;
     activeTotal: number;
     inactiveTotal: number;
+    inStockTotal: number;
+    outOfStockTotal: number;
+    inventoryValueTotal: number;
   };
 };
 

@@ -50,6 +50,9 @@ const emptyProductsMeta: ProductsResponse["meta"] = {
   totalPages: 1,
   activeTotal: 0,
   inactiveTotal: 0,
+  inStockTotal: 0,
+  outOfStockTotal: 0,
+  inventoryValueTotal: 0,
 };
 
 export default function CatalogoProductosPage() {
@@ -239,6 +242,7 @@ export default function CatalogoProductosPage() {
             colorId: selectedColor === "todos" ? undefined : selectedColor,
             tallaId: selectedSize === "todos" ? undefined : selectedSize,
             sucursalId: selectedBranch || undefined,
+            includeOutOfStock: true,
           },
           { signal: controller.signal },
         )
@@ -289,25 +293,9 @@ export default function CatalogoProductosPage() {
     [products],
   );
   const totalProducts = productsMeta.total;
-  const inStockCount = catalogProducts.filter(
-    (product) => product.stock > 0,
-  ).length;
-  const outOfStockCount = catalogProducts.filter(
-    (product) => product.stock === 0,
-  ).length;
-  const totalValue = products.reduce((sum, product) => {
-    return (
-      sum +
-      product.variantes.reduce((variantSum, variant) => {
-        const stock = variant.inventarios.reduce(
-          (stockSum, inventory) => stockSum + inventory.stockActual,
-          0,
-        );
-
-        return variantSum + Number(variant.precioVenta) * stock;
-      }, 0)
-    );
-  }, 0);
+  const inStockCount = productsMeta.inStockTotal;
+  const outOfStockCount = productsMeta.outOfStockTotal;
+  const totalValue = productsMeta.inventoryValueTotal;
 
   const refreshProducts = async (targetPage = page) => {
     const response = await productsApi.findAll({
@@ -318,6 +306,7 @@ export default function CatalogoProductosPage() {
       colorId: selectedColor === "todos" ? undefined : selectedColor,
       tallaId: selectedSize === "todos" ? undefined : selectedSize,
       sucursalId: selectedBranch || undefined,
+      includeOutOfStock: true,
     });
 
     setProducts(response.data);
