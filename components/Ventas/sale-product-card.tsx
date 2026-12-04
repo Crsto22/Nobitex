@@ -123,7 +123,7 @@ export function SaleProductCard({
         }
       }}
       className={cn(
-        "group relative flex min-h-[220px] cursor-pointer flex-col rounded-[12px] bg-[var(--color-card)] p-3 text-left shadow-[0_2px_10px_rgba(21,25,34,0.12)] transition-colors duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30 dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)]",
+        "group relative flex min-h-[220px] cursor-pointer flex-col overflow-hidden rounded-[12px] bg-[var(--color-card)] text-left shadow-[0_2px_10px_rgba(21,25,34,0.12)] transition-colors duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30 dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)]",
         isSoldOut && "cursor-not-allowed opacity-60",
       )}
     >
@@ -133,15 +133,15 @@ export function SaleProductCard({
         </span>
       ) : null}
 
-      <div className="relative flex h-28 items-center justify-center">
+      <div className="relative flex aspect-[3/4] max-h-[170px] w-full items-center justify-center overflow-hidden bg-[var(--color-input-bg)]">
         {image ? (
           <Image
             src={image}
             alt={product.nombre}
-            width={112}
-            height={112}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 16vw"
             unoptimized
-            className="h-full max-w-full rounded-xl object-contain"
+            className="object-cover object-[center_35%]"
           />
         ) : (
           <Image
@@ -149,12 +149,12 @@ export function SaleProductCard({
             width={96}
             height={96}
             alt="Producto sin imagen"
-            className="h-20 w-20 rounded-xl object-contain grayscale opacity-35"
+            className="h-20 w-20 object-contain grayscale opacity-35"
           />
         )}
         {!isNormal && selectedVariant ? (
           <span
-            className="absolute left-0 top-0 flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[10px] font-circular-bold text-white"
+            className="absolute left-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[10px] font-circular-bold text-white"
             style={{ backgroundColor: selectedVariant.color.hex }}
           >
             {selectedVariant.talla.nombre}
@@ -162,7 +162,7 @@ export function SaleProductCard({
         ) : null}
         <span
           className={cn(
-            "font-onest-extrabold absolute right-0 top-0 z-10 flex h-6 items-center gap-1 rounded-full px-2 text-xs text-white shadow-sm",
+            "font-onest-extrabold absolute right-2 top-2 z-10 flex h-6 items-center gap-1 rounded-full px-2 text-xs text-white shadow-sm",
             !controlsStock
               ? "bg-[var(--color-sidebar-active)] text-[10px]"
               : stock >= 3
@@ -175,105 +175,109 @@ export function SaleProductCard({
         </span>
       </div>
 
-      <p className="mt-3 line-clamp-2 text-sm font-circular-regular text-[var(--color-muted-foreground)]">
-        {product.nombre}
-      </p>
-      <p className="mt-1 truncate text-sm font-circular-black text-[var(--color-text)]">
-        S/{Number(selectedVariant?.precioVenta ?? 0).toFixed(2)}
-      </p>
-      {isNormal ? (
-        <p className="truncate text-[10px] text-[var(--color-muted-foreground)]">
-          {selectedVariant?.sku ?? selectedVariant?.codigoBarras ?? "Sin codigo"}
+      <div className="flex flex-1 flex-col p-3">
+        <p className="line-clamp-2 text-sm font-circular-regular text-[var(--color-muted-foreground)]">
+          {product.nombre}
         </p>
-      ) : null}
-      {!isNormal && selectedVariant ? (
-        <p className="mt-1 flex items-center gap-1.5 truncate text-[10px] font-circular-regular uppercase text-[var(--color-muted-foreground)]">
-          <span
-            className="h-2.5 w-2.5 shrink-0 rounded-full"
-            style={{ backgroundColor: selectedVariant.color.hex }}
-          />
-          {selectedVariant.color.nombre}
+        <p className="mt-1 truncate text-sm font-circular-black text-[var(--color-text)]">
+          S/{Number(selectedVariant?.precioVenta ?? 0).toFixed(2)}
         </p>
-      ) : null}
+        {isNormal ? (
+          <p className="truncate text-[10px] text-[var(--color-muted-foreground)]">
+            {selectedVariant?.sku ??
+              selectedVariant?.codigoBarras ??
+              "Sin codigo"}
+          </p>
+        ) : null}
+        {!isNormal && selectedVariant ? (
+          <p className="mt-1 flex items-center gap-1.5 truncate text-[10px] font-circular-regular uppercase text-[var(--color-muted-foreground)]">
+            <span
+              className="h-2.5 w-2.5 shrink-0 rounded-full"
+              style={{ backgroundColor: selectedVariant.color.hex }}
+            />
+            {selectedVariant.color.nombre}
+          </p>
+        ) : null}
 
-      {!isNormal ? (
-        <div className="relative z-10 mt-2 flex flex-col items-start gap-1.5">
-          <div className="flex min-w-0 flex-wrap gap-1.5">
-            {colors.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  setColorId(item.id);
-                }}
-                className={cn(
-                  "h-5 w-5 cursor-pointer rounded-full border border-white shadow-sm ring-2 ring-offset-1 ring-offset-[var(--color-card)] transition-transform hover:scale-110",
-                  selectedColor?.id === item.id
-                    ? "scale-110"
-                    : "ring-transparent",
-                  item.stock <= 0 && controlsStock && "opacity-40",
-                )}
-                style={
-                  {
-                    backgroundColor: item.color.hex,
-                    "--tw-ring-color":
-                      selectedColor?.id === item.id
-                        ? "var(--color-text)"
-                        : "transparent",
-                  } as React.CSSProperties
-                }
-                title={
-                  controlsStock
-                    ? `${item.color.nombre} · Stock ${item.stock}`
-                    : `${item.color.nombre} · Sin control de stock`
-                }
-                aria-label={`Seleccionar color ${item.color.nombre}`}
-              />
-            ))}
-          </div>
-          <div className="flex min-w-0 flex-wrap gap-1">
-            {selectedColor?.variants.map((variant) => {
-              const remaining = Math.max(
-                0,
-                (variant.stockSucursal ?? variant.stockTotal) -
-                  (cartQuantities[variant.varianteId] ?? 0),
-              );
-              const isOutOfStock = controlsStock && remaining <= 0;
-              const selected =
-                variant.varianteId === selectedVariant?.varianteId;
-
-              return (
+        {!isNormal ? (
+          <div className="relative z-10 mt-2 flex flex-col items-start gap-1.5">
+            <div className="flex min-w-0 flex-wrap gap-1.5">
+              {colors.map((item) => (
                 <button
-                  key={variant.varianteId}
+                  key={item.id}
                   type="button"
-                  disabled={isOutOfStock}
                   onClick={(event) => {
                     event.stopPropagation();
-                    setSelectedByColor((current) => ({
-                      ...current,
-                      [selectedColor.id]: variant.varianteId,
-                    }));
+                    setColorId(item.id);
                   }}
                   className={cn(
-                    "flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-full bg-[var(--color-input-bg)] px-2 text-xs font-circular-bold text-[var(--color-text)] transition-colors",
-                    selected && "bg-[var(--color-primary)] text-white",
-                    isOutOfStock &&
-                      "cursor-not-allowed bg-[#ef4444]/10 text-[#ef4444] opacity-50",
+                    "h-5 w-5 cursor-pointer rounded-full border border-white shadow-sm ring-2 ring-offset-1 ring-offset-[var(--color-card)] transition-transform hover:scale-110",
+                    selectedColor?.id === item.id
+                      ? "scale-110"
+                      : "ring-transparent",
+                    item.stock <= 0 && controlsStock && "opacity-40",
                   )}
+                  style={
+                    {
+                      backgroundColor: item.color.hex,
+                      "--tw-ring-color":
+                        selectedColor?.id === item.id
+                          ? "var(--color-text)"
+                          : "transparent",
+                    } as React.CSSProperties
+                  }
                   title={
                     controlsStock
-                      ? `${variant.talla.nombre} · Stock ${remaining}`
-                      : `${variant.talla.nombre} · Sin control de stock`
+                      ? `${item.color.nombre} · Stock ${item.stock}`
+                      : `${item.color.nombre} · Sin control de stock`
                   }
-                >
-                  {variant.talla.nombre}
-                </button>
-              );
-            })}
+                  aria-label={`Seleccionar color ${item.color.nombre}`}
+                />
+              ))}
+            </div>
+            <div className="flex min-w-0 flex-wrap gap-1">
+              {selectedColor?.variants.map((variant) => {
+                const remaining = Math.max(
+                  0,
+                  (variant.stockSucursal ?? variant.stockTotal) -
+                    (cartQuantities[variant.varianteId] ?? 0),
+                );
+                const isOutOfStock = controlsStock && remaining <= 0;
+                const selected =
+                  variant.varianteId === selectedVariant?.varianteId;
+
+                return (
+                  <button
+                    key={variant.varianteId}
+                    type="button"
+                    disabled={isOutOfStock}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setSelectedByColor((current) => ({
+                        ...current,
+                        [selectedColor.id]: variant.varianteId,
+                      }));
+                    }}
+                    className={cn(
+                      "flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-full bg-[var(--color-input-bg)] px-2 text-xs font-circular-bold text-[var(--color-text)] transition-colors",
+                      selected && "bg-[var(--color-primary)] text-white",
+                      isOutOfStock &&
+                        "cursor-not-allowed bg-[#ef4444]/10 text-[#ef4444] opacity-50",
+                    )}
+                    title={
+                      controlsStock
+                        ? `${variant.talla.nombre} · Stock ${remaining}`
+                        : `${variant.talla.nombre} · Sin control de stock`
+                    }
+                  >
+                    {variant.talla.nombre}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </article>
   );
 }

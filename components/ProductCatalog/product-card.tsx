@@ -91,11 +91,11 @@ export function ProductCard({
   return (
     <div
       className={cn(
-        "group relative isolate flex min-h-[220px] flex-col rounded-[12px] bg-[var(--color-card)] p-3 text-left shadow-[0_2px_10px_rgba(21,25,34,0.12)] transition-colors duration-200 hover:-translate-y-0.5 dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)]",
+        "group relative isolate flex min-h-[220px] flex-col overflow-hidden rounded-[12px] bg-[var(--color-card)] text-left shadow-[0_2px_10px_rgba(21,25,34,0.12)] transition-colors duration-200 hover:-translate-y-0.5 dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)]",
       )}
     >
-      <div className="relative flex h-28 items-center justify-center">
-        <div className="absolute top-1 right-1 z-20 flex gap-1">
+      <div className="relative flex aspect-[3/4] max-h-[170px] w-full items-center justify-center overflow-hidden bg-[var(--color-input-bg)]">
+        <div className="absolute top-2 right-2 z-20 flex gap-1">
           <button
             type="button"
             onClick={() => router.push(`/catalogo/productos/crear?id=${product.publicId}`)}
@@ -117,10 +117,10 @@ export function ProductCard({
           <Image
             src={selectedColor.image}
             alt={`${product.name} ${selectedColor.name}`}
-            width={112}
-            height={112}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 16vw"
             unoptimized
-            className="h-full max-w-full rounded-xl object-contain"
+            className="object-cover object-[center_35%]"
           />
         ) : (
           <Image
@@ -128,11 +128,11 @@ export function ProductCard({
             width={96}
             height={96}
             alt="Producto sin imagen"
-            className="h-20 w-20 rounded-xl object-contain grayscale opacity-35"
+            className="h-20 w-20 object-contain grayscale opacity-35"
           />
         )}
         {product.tipo === "variantes" ? <div
-          className="absolute top-0 left-0 flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[10px] font-circular-bold text-white"
+          className="absolute top-2 left-2 flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[10px] font-circular-bold text-white"
           style={{ backgroundColor: selectedColor.hex }}
           title={displaySize}
         >
@@ -140,6 +140,7 @@ export function ProductCard({
         </div> : null}
       </div>
 
+      <div className="flex flex-1 flex-col p-3">
       <div className="relative z-30 mt-2 flex items-center justify-between gap-2">
         {product.colors.length > 0 ? (
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -221,6 +222,7 @@ export function ProductCard({
           <PackageIcon size={14} weight="bold" />
           {displayStock}
         </span>
+      </div>
       </div>
     </div>
   );
